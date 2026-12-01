@@ -1,0 +1,16 @@
+(function(){"use strict";
+const h=document.getElementById("header"),on=()=>h.classList.toggle("scrolled",scrollY>20);addEventListener("scroll",on,{passive:true});on();
+const n=document.getElementById("nav"),t=document.getElementById("nav-toggle");
+t.addEventListener("click",()=>t.setAttribute("aria-expanded",n.classList.toggle("open")));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vis");io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll(".rv").forEach(e=>io.observe(e));
+document.querySelectorAll("[data-count]").forEach(el=>{const end=+el.dataset.count,suf=el.dataset.suf||"";let s=null;
+const co=new IntersectionObserver(([x])=>{if(!x.isIntersecting)return;co.disconnect();
+const f=ts=>{s=s||ts;const p=Math.min((ts-s)/1400,1);el.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});co.observe(el)});
+const fb=document.querySelectorAll(".fbtn"),pc=document.querySelectorAll("[data-cat]");
+fb.forEach(b=>b.addEventListener("click",()=>{fb.forEach(x=>x.classList.remove("on"));b.classList.add("on");
+pc.forEach(c=>c.style.display=(b.dataset.f==="all"||c.dataset.cat.split(" ").includes(b.dataset.f))?"":"none")}));
+const f=document.getElementById("enquiry-form");
+f&&f.addEventListener("submit",e=>{e.preventDefault();console.log(Object.fromEntries(new FormData(f)));alert("Thank you. Your enquiry is recorded. We will respond shortly.\n\n(Connect this form to your email service before going live.)");f.reset()});
+const y=document.getElementById("year");if(y)y.textContent=new Date().getFullYear();
+})();
