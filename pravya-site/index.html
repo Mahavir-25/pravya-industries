@@ -220,6 +220,11 @@ textarea{min-height:90px;resize:vertical}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+@media (max-width:760px){
+  .stage{aspect-ratio:auto;height:300px;min-height:0}
+  .cap{left:.5rem;right:.5rem;top:.5rem;bottom:auto;max-width:none;font-size:.8rem;text-align:center}
+  .rp{right:.5rem;bottom:.5rem;padding:.3rem .7rem;font-size:.85rem}
+}
 </style>
 </head>
 <body>
@@ -479,13 +484,19 @@ function update(t){
   cap.textContent=t<1.9?'Uprights erected and braced':t<4.2?'Beams locked in at each level':t<9?'Pallets loaded from the aisle':'Ready for use. Your layout is designed to your site.';
 }
 var t=still?99:0,drag=0,last=performance.now(),visible=false,fit=1;
-function size(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fit=Math.max(1,1.9/cam.aspect)}
-function draw(){var a=.55+(still?0:t*.05)+drag,R=13.5*fit;cam.position.set(Math.sin(a)*R,4.6*Math.min(fit,1.4)+(still?0:Math.sin(t*.2)*.3),Math.cos(a)*R);cam.lookAt(0,2.3,0);update(t);renderer.render(scene,cam)}
-function loop(now){if(!visible)return;var dt=Math.min(.05,(now-last)/1000);last=now;if(!still)t+=dt;draw();requestAnimationFrame(loop)}
+function size(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fit=Math.max(1,1.3/cam.aspect)}
+function draw(){var a=.55+(still?0:t*.05)+drag,R=13.5*fit;scene.fog.near=R+4;scene.fog.far=R+25;cam.position.set(Math.sin(a)*R,4.6*Math.min(fit,1.4)+(still?0:Math.sin(t*.2)*.3),Math.cos(a)*R);cam.lookAt(0,2.3,0);update(t);renderer.render(scene,cam)}function loop(now){if(!visible)return;var dt=Math.min(.05,(now-last)/1000);last=now;if(!still)t+=dt;draw();requestAnimationFrame(loop)}
 new IntersectionObserver(function(e){visible=e[0].isIntersecting;if(visible){last=performance.now();requestAnimationFrame(loop)}},{threshold:.15}).observe(stage);
 if(window.ResizeObserver)new ResizeObserver(function(){size();draw()}).observe(stage);else window.addEventListener('resize',function(){size();draw()});
-size();draw();
-var px0=null;
+function paint(){
+  var dark=document.documentElement.getAttribute('data-theme')==='dark';
+  var c=dark?0x0b1a2c:0xeef2f6;
+  scene.background.set(c);scene.fog.color.set(c);
+  M.floor.emissive.set(dark?0x000000:0x555555);
+  draw();
+}
+document.addEventListener('themechange',paint);
+paint();var px0=null;
 cv.addEventListener('pointerdown',function(e){px0=e.clientX;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',function(e){if(px0===null)return;drag-=(e.clientX-px0)*.006;px0=e.clientX;if(still)draw()});
 ['pointerup','pointercancel'].forEach(function(ev){cv.addEventListener(ev,function(){px0=null})});
@@ -513,5 +524,6 @@ if(still)rp.hidden=true;else rp.addEventListener('click',function(){t=0});
   });
 })();
 </script>
+<script src="static/js/theme.js"></script>
 </body>
 </html>
